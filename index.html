@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ArchiFit Studio | Ultra Luxury</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* === CORE VARIABLES === */
+        :root {
+            --bg: #050505;
+            --text: #f0f0f0;
+            --text-muted: #888888;
+            --accent: #D4AF37; /* Champagne Gold */
+            --accent-muted: rgba(212, 175, 55, 0.2);
+            --sans: 'Syne', sans-serif;
+            --serif: 'Cormorant Garamond', serif;
+            --section-pad: 12vw 5vw;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none; 
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: var(--sans);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        ::selection { background: var(--accent); color: var(--bg); }
+        img { width: 100%; display: block; object-fit: cover; }
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
+
+        /* === CUSTOM CURSOR (Hidden on Mobile) === */
+        .cursor-dot, .cursor-outline {
+            position: fixed; top: 0; left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%; z-index: 9999; pointer-events: none;
+        }
+        .cursor-dot { width: 8px; height: 8px; background-color: var(--accent); }
+        .cursor-outline {
+            width: 40px; height: 40px; border: 1px solid var(--accent-muted);
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+        }
+        .cursor-outline.hover-active {
+            width: 80px; height: 80px; background-color: rgba(255,255,255,0.05); backdrop-filter: blur(2px);
+        }
+
+        @media (max-width: 768px) {
+            .cursor-dot, .cursor-outline { display: none !important; }
+            * { cursor: auto !important; }
+        }
+
+        /* === TYPOGRAPHY & ANIMATION UTILS === */
+        h1, h2, h3, .serif { font-family: var(--serif); font-weight: 400; }
+        
+        .text-reveal { overflow: hidden; display: block; }
+        .text-reveal span {
+            display: inline-block; transform: translateY(110%);
+            transition: transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .text-reveal.active span { transform: translateY(0); }
+
+        .fade-up {
+            opacity: 0; transform: translateY(40px);
+            transition: all 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .fade-up.active { opacity: 1; transform: translateY(0); }
+
+        .section-header { margin-bottom: 6vw; display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1px solid #222; padding-bottom: 2rem;}
+        .section-header h2 { font-size: clamp(3rem, 6vw, 5rem); }
+        .section-header p { color: var(--accent); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 2px; }
+
+        /* === NAVIGATION === */
+        nav {
+            position: fixed; width: 100%; padding: 2rem 5vw;
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 100; mix-blend-mode: difference;
+        }
+        .logo { font-family: var(--serif); font-size: 2rem; color: #fff; text-transform: uppercase; letter-spacing: 0.2rem; }
+        .nav-links { display: flex; gap: 3rem; }
+        .nav-links a {
+            color: #fff; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.1rem; position: relative;
+        }
+        .nav-links a::after { content: ''; position: absolute; left: 0; bottom: -5px; width: 0; height: 1px; background: #fff; transition: 0.3s; }
+        .nav-links a:hover::after { width: 100%; }
+        
+        .menu-btn { display: none; background: none; border: none; color: #fff; font-size: 1rem; text-transform: uppercase; letter-spacing: 2px; z-index: 1000; position: relative; mix-blend-mode: difference;}
+
+        /* Mobile Menu Overlay */
+        .mobile-menu {
+            position: fixed; inset: 0; background: var(--bg); z-index: 99;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            opacity: 0; pointer-events: none; transition: 0.5s ease;
+        }
+        .mobile-menu.open { opacity: 1; pointer-events: all; }
+        .mobile-menu a {
+            font-family: var(--serif); font-size: 3rem; color: #fff; margin: 1rem 0; font-style: italic; transition: 0.3s;
+        }
+        .mobile-menu a:hover { color: var(--accent); }
+
+        /* === HERO SECTION === */
+        .hero { height: 100vh; display: flex; align-items: center; padding: 0 5vw; position: relative; }
+        .hero-bg {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=2000&auto=format&fit=crop') center/cover;
+            opacity: 0.4; z-index: -1; filter: grayscale(100%) contrast(1.2);
+        }
+        .hero-content { position: relative; z-index: 1; width: 100%; }
+        .hero-title { font-size: clamp(3rem, 9vw, 12rem); line-height: 0.9; text-transform: uppercase; margin-bottom: 2rem; }
+        .hero-title i { font-style: italic; color: var(--accent); }
+        .hero-sub {
+            font-family: var(--sans); font-size: clamp(0.8rem, 1.5vw, 1rem); text-transform: uppercase; letter-spacing: 0.2rem;
+            max-width: 400px; margin-left: auto; text-align: right; border-right: 2px solid var(--accent); padding-right: 1.5rem;
+        }
+
+        /* === ABOUT SECTION === */
+        .about { padding: var(--section-pad); text-align: center; }
+        .about h2 { font-size: clamp(2rem, 5vw, 5rem); line-height: 1.2; max-width: 90%; margin: 0 auto; }
+        .about h2 span { color: var(--accent); font-style: italic; }
+
+        /* === SERVICES (Awwwards Typographic Style) === */
+        .services { padding: var(--section-pad); }
+        .service-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 3rem 0; border-bottom: 1px solid #222; transition: 0.4s;
+        }
+        .service-row:hover { padding: 3rem 2rem; background: rgba(255,255,255,0.02); }
+        .service-row h3 { font-size: clamp(2rem, 4vw, 4rem); transition: 0.4s; }
+        .service-row:hover h3 { color: var(--accent); font-style: italic; }
+        .service-row p { max-width: 300px; font-size: 0.9rem; color: var(--text-muted); text-align: right; }
+
+        /* === PORTFOLIO === */
+        .portfolio { padding: var(--section-pad); }
+        .gallery-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2vw; }
+        .gallery-item { position: relative; overflow: hidden; }
+        .gallery-item img {
+            width: 100%; height: 100%; object-fit: cover; filter: grayscale(80%);
+            transition: transform 1.5s cubic-bezier(0.19, 1, 0.22, 1), filter 0.8s ease;
+        }
+        .gallery-item:hover img { transform: scale(1.05); filter: grayscale(0%); }
+        
+        .item-1 { grid-column: 1 / 8; height: 80vh; }
+        .item-2 { grid-column: 9 / 13; height: 50vh; margin-top: 15vh; }
+        .item-3 { grid-column: 2 / 6; height: 60vh; margin-top: -10vh; }
+        .item-4 { grid-column: 7 / 13; height: 90vh; margin-top: 10vh; }
+
+        .item-caption { position: absolute; bottom: 2rem; left: 2rem; z-index: 2; pointer-events: none;}
+        .item-caption h3 { font-size: 2.5rem; color: #fff; margin-bottom: 0.5rem; }
+        .item-caption p { font-size: 0.8rem; letter-spacing: 0.1rem; text-transform: uppercase; color: var(--accent); }
+
+        /* === WHY CHOOSE US & PROCESS === */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4vw; padding: var(--section-pad); }
+        .feature-card { padding: 3rem; background: #0a0a0a; border: 1px solid #111; transition: 0.4s; }
+        .feature-card:hover { border-color: var(--accent-muted); transform: translateY(-10px); }
+        .feature-card h4 { font-family: var(--serif); font-size: 2rem; margin-bottom: 1rem; color: var(--accent); font-style: italic;}
+        .feature-card p { color: var(--text-muted); line-height: 1.8; }
+
+        .process-list { list-style-type: none; counter-reset: step-counter; }
+        .process-list li {
+            position: relative; padding-left: 4rem; margin-bottom: 4rem;
+        }
+        .process-list li::before {
+            counter-increment: step-counter; content: "0" counter(step-counter);
+            position: absolute; left: 0; top: 0; font-family: var(--serif);
+            font-size: 2rem; color: var(--accent); font-style: italic;
+        }
+        .process-list h4 { font-size: 1.5rem; margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 2px;}
+        .process-list p { color: var(--text-muted); }
+
+        /* === TESTIMONIALS === */
+        .testimonials { padding: var(--section-pad); background: #0a0a0a; text-align: center; }
+        .test-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 3vw; margin-top: 4rem; }
+        .test-card { padding: 3rem; }
+        .test-card p { font-family: var(--serif); font-size: 1.5rem; font-style: italic; margin-bottom: 2rem; line-height: 1.4; }
+        .test-card h5 { text-transform: uppercase; letter-spacing: 2px; color: var(--accent); }
+
+        /* === CONTACT SECTION === */
+        .contact { padding: var(--section-pad); display: grid; grid-template-columns: 1fr 1fr; gap: 8vw; }
+        .contact-info h2 { font-size: clamp(3rem, 5vw, 6rem); line-height: 1; margin-bottom: 2rem; }
+        .contact-info p { color: var(--text-muted); margin-bottom: 1rem; font-size: 1.1rem; }
+        .contact-info a { color: var(--accent); text-decoration: underline; text-underline-offset: 5px; }
+        
+        .contact-form { display: flex; flex-direction: column; gap: 3rem; padding-top: 2rem;}
+        .input-group { position: relative; }
+        .contact-form input, .contact-form textarea {
+            width: 100%; background: transparent; border: none; border-bottom: 1px solid #333;
+            color: #fff; font-family: var(--sans); font-size: 1.2rem; padding: 10px 0; outline: none;
+            transition: border-color 0.3s;
+        }
+        .contact-form input:focus, .contact-form textarea:focus { border-color: var(--accent); }
+        .contact-form textarea { resize: none; height: 100px; }
+        .submit-btn {
+            background: transparent; color: #fff; border: 1px solid var(--accent); padding: 1.5rem 3rem;
+            font-family: var(--sans); text-transform: uppercase; letter-spacing: 2px; font-size: 1rem;
+            transition: 0.4s; margin-top: 1rem;
+        }
+        .submit-btn:hover { background: var(--accent); color: var(--bg); }
+
+        /* === FOOTER === */
+        footer { padding: 5vw; background: #000; text-align: center; border-top: 1px solid #111;}
+        .footer-logo { font-size: 3rem; margin-bottom: 2rem; color: #fff; }
+        .footer-logo span { color: var(--accent); font-style: italic; }
+        .footer-bottom {
+            display: flex; justify-content: space-between; align-items: center;
+            padding-top: 3rem; border-top: 1px solid #222; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1rem; color: #666;
+        }
+
+        /* === RESPONSIVE DESIGN (Mobile First Focus) === */
+        @media (max-width: 1024px) {
+            .contact, .grid-2 { grid-template-columns: 1fr; gap: 4rem; }
+            .service-row { flex-direction: column; align-items: flex-start; gap: 1rem; }
+            .service-row p { text-align: left; }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .menu-btn { display: block; }
+            
+            .hero-title { font-size: 15vw; }
+            .hero-sub { text-align: left; margin-left: 0; border-right: none; border-left: 2px solid var(--accent); padding-left: 1.5rem; padding-right: 0; margin-top: 2rem;}
+            
+            .section-header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+            
+            /* Reset Portfolio Grid for Mobile */
+            .gallery-grid { display: flex; flex-direction: column; gap: 2rem; }
+            .item-1, .item-2, .item-3, .item-4 { width: 100%; height: 60vh; margin-top: 0 !important; }
+            
+            .footer-bottom { flex-direction: column; gap: 1rem; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
+
+    <nav>
+        <a href="#" class="logo hover-target">ArchiFit</a>
+        <div class="nav-links">
+            <a href="#about" class="hover-target">About</a>
+            <a href="#services" class="hover-target">Expertise</a>
+            <a href="#portfolio" class="hover-target">Visions</a>
+            <a href="#contact" class="hover-target">Connect</a>
+        </div>
+        <button class="menu-btn hover-target" onclick="toggleMenu()">Menu</button>
+    </nav>
+
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="#about" onclick="toggleMenu()">About</a>
+        <a href="#services" onclick="toggleMenu()">Expertise</a>
+        <a href="#portfolio" onclick="toggleMenu()">Visions</a>
+        <a href="#contact" onclick="toggleMenu()">Connect</a>
+    </div>
+
+    <section class="hero">
+        <div class="hero-bg" id="parallax-bg"></div>
+        <div class="hero-content">
+            <h1 class="hero-title text-reveal">
+                <span>Designing</span><br>
+                <span><i>Legacies</i> In</span><br>
+                <span>Concrete.</span>
+            </h1>
+            <div class="hero-sub fade-up">
+                Architecture &bull; Interiors &bull; Turnkey <br><br> We manifest dream spaces into tangible reality.
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="about">
+        <h2 class="text-reveal">
+            <span>We do not just build structures.</span><br>
+            <span>We curate <span>timeless spaces</span></span><br>
+            <span>that reflect the soul of those</span><br>
+            <span>who inhabit them.</span>
+        </h2>
+    </section>
+
+    <section id="services" class="services">
+        <div class="section-header fade-up">
+            <h2>Our Expertise</h2>
+            <p>What we do</p>
+        </div>
+        <div class="service-list">
+            <div class="service-row hover-target fade-up">
+                <h3>Architecture Design</h3>
+                <p>Master planning, spatial layouts, striking elevations, and detailed construction blueprints.</p>
+            </div>
+            <div class="service-row hover-target fade-up">
+                <h3>Interior Design</h3>
+                <p>Bespoke residential & commercial concepts, custom furniture, and ambient lighting design.</p>
+            </div>
+            <div class="service-row hover-target fade-up">
+                <h3>3D Visualisation</h3>
+                <p>Hyper-realistic renders and cinematic walkthroughs to visualize before execution.</p>
+            </div>
+            <div class="service-row hover-target fade-up">
+                <h3>Turnkey Solutions</h3>
+                <p>Complete end-to-end execution, transforming raw concepts into ready-to-live spaces.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="grid-2">
+        <div>
+            <div class="section-header fade-up">
+                <h2>The Ethos</h2>
+                <p>Why ArchiFit</p>
+            </div>
+            <div class="feature-card fade-up">
+                <h4>End-to-End Control</h4>
+                <p>Seamless transition from design logic to final construction, ensuring zero compromise on the original vision.</p>
+            </div>
+            <div class="feature-card fade-up" style="margin-top: 2rem;">
+                <h4>Modern Functionality</h4>
+                <p>Striking the absolute perfect balance between high-end aesthetic luxury and everyday utility.</p>
+            </div>
+        </div>
+
+        <div>
+            <div class="section-header fade-up">
+                <h2>The Process</h2>
+                <p>How we work</p>
+            </div>
+            <ul class="process-list">
+                <li class="fade-up">
+                    <h4>Discovery & Consultation</h4>
+                    <p>Understanding your lifestyle, requirements, and spatial aspirations.</p>
+                </li>
+                <li class="fade-up">
+                    <h4>Concept & Spatial Planning</h4>
+                    <p>Drafting the blueprint of flow, form, and functionality.</p>
+                </li>
+                <li class="fade-up">
+                    <h4>3D Visualization</h4>
+                    <p>Bringing the blueprints to life with photorealistic textures and lighting.</p>
+                </li>
+                <li class="fade-up">
+                    <h4>Execution & Handover</h4>
+                    <p>Precision construction and styling, delivering the keys to your dream space.</p>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <section id="portfolio" class="portfolio">
+        <div class="section-header fade-up">
+            <h2>Selected Visions</h2>
+            <p>Our Recent Work</p>
+        </div>
+        
+        <div class="gallery-grid">
+            <div class="gallery-item item-1 hover-target fade-up">
+                <img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?q=80&w=1600&auto=format&fit=crop" alt="Architecture">
+                <div class="item-caption">
+                    <h3>The Obsidian House</h3>
+                    <p>Residential Architecture</p>
+                </div>
+            </div>
+            <div class="gallery-item item-2 hover-target fade-up">
+                <img src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?q=80&w=1000&auto=format&fit=crop" alt="Interior">
+                <div class="item-caption">
+                    <h3>Aura Penthouse</h3>
+                    <p>Interior Design</p>
+                </div>
+            </div>
+            <div class="gallery-item item-3 hover-target fade-up">
+                <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=1000&auto=format&fit=crop" alt="Commercial">
+                <div class="item-caption">
+                    <h3>Lumina HQ</h3>
+                    <p>Commercial Space</p>
+                </div>
+            </div>
+            <div class="gallery-item item-4 hover-target fade-up">
+                <img src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?q=80&w=1600&auto=format&fit=crop" alt="Render">
+                <div class="item-caption">
+                    <h3>Vertex Villa</h3>
+                    <p>3D Visualisation</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="testimonials">
+        <div class="section-header fade-up" style="justify-content: center; border:none;">
+            <h2>Voices</h2>
+        </div>
+        <div class="test-grid">
+            <div class="test-card fade-up">
+                <p>"ArchiFit transformed our outdated house into a modern sanctuary. The 3D renders were exactly what we got in reality."</p>
+                <h5>— Sarah Jenkins</h5>
+            </div>
+            <div class="test-card fade-up">
+                <p>"The turnkey solution was a lifesaver. We handed them the keys, and they managed everything with pure precision."</p>
+                <h5>— Michael & Emma T.</h5>
+            </div>
+            <div class="test-card fade-up">
+                <p>"Professional, transparent, and incredibly talented. Our commercial office space now reflects our brand perfectly."</p>
+                <h5>— David Chen, CEO</h5>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="contact">
+        <div class="contact-info fade-up">
+            <h2>Let's build<br><i>something</i><br>iconic.</h2>
+            <div style="margin-top: 3rem;">
+                <p>Email: <a href="mailto:hello@archifit.com">hello@archifit.com</a></p>
+                <p>Phone: +1 (555) 123-4567</p>
+                <p>Social: <a href="#">Instagram</a> &bull; <a href="#">Houzz</a></p>
+            </div>
+        </div>
+        
+        <form class="contact-form fade-up" onsubmit="event.preventDefault();">
+            <div class="input-group">
+                <input type="text" placeholder="Your Name *" required class="hover-target">
+            </div>
+            <div class="input-group">
+                <input type="email" placeholder="Email Address *" required class="hover-target">
+            </div>
+            <div class="input-group">
+                <input type="text" placeholder="Project Type (Architecture, Interior, Turnkey)" required class="hover-target">
+            </div>
+            <div class="input-group">
+                <textarea placeholder="Tell us about your vision..." required class="hover-target"></textarea>
+            </div>
+            <button type="submit" class="submit-btn hover-target">Initiate Project</button>
+        </form>
+    </section>
+
+    <footer>
+        <div class="footer-logo serif">ArchiFit<span>.</span></div>
+        <div class="footer-bottom">
+            <span>&copy; 2026 ArchiFit Studio</span>
+            <span>Based in New York &bull; Operating Globally</span>
+            <span style="cursor: pointer;" onclick="window.scrollTo(0,0)">Scroll to Top &uarr;</span>
+        </div>
+    </footer>
+
+    <script>
+        // 1. Mobile Menu Toggle
+        const mobileMenu = document.getElementById('mobileMenu');
+        const menuBtn = document.querySelector('.menu-btn');
+        let menuOpen = false;
+
+        function toggleMenu() {
+            menuOpen = !menuOpen;
+            if(menuOpen) {
+                mobileMenu.classList.add('open');
+                menuBtn.innerText = 'Close';
+                document.body.style.overflow = 'hidden'; // prevent scroll
+            } else {
+                mobileMenu.classList.remove('open');
+                menuBtn.innerText = 'Menu';
+                document.body.style.overflow = 'auto';
+            }
+        }
+
+        // 2. Custom Cursor Logic (Only runs on desktop)
+        const cursorDot = document.querySelector('.cursor-dot');
+        const cursorOutline = document.querySelector('.cursor-outline');
+        const hoverTargets = document.querySelectorAll('.hover-target');
+
+        // Check if device supports hover (desktop)
+        if (window.matchMedia("(pointer: fine)").matches) {
+            window.addEventListener('mousemove', (e) => {
+                const posX = e.clientX;
+                const posY = e.clientY;
+                
+                cursorDot.style.left = `${posX}px`;
+                cursorDot.style.top = `${posY}px`;
+                
+                cursorOutline.animate({
+                    left: `${posX}px`,
+                    top: `${posY}px`
+                }, { duration: 500, fill: "forwards" });
+            });
+
+            hoverTargets.forEach(target => {
+                target.addEventListener('mouseenter', () => cursorOutline.classList.add('hover-active'));
+                target.addEventListener('mouseleave', () => cursorOutline.classList.remove('hover-active'));
+            });
+        }
+
+        // 3. Scroll Reveal Logic (Intersection Observer)
+        const revealElements = document.querySelectorAll('.text-reveal, .fade-up');
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if(entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    revealObserver.unobserve(entry.target); // Trigger only once
+                }
+            });
+        }, { threshold: 0.15, rootMargin: "0px 0px -50px 0px" });
+
+        // Add a slight delay for initial load
+        setTimeout(() => {
+            revealElements.forEach(el => revealObserver.observe(el));
+        }, 300);
+
+        // 4. Parallax Hero Image
+        window.addEventListener('scroll', () => {
+            if (window.innerWidth > 768) { // Only run parallax on desktop to save mobile performance
+                const scrolled = window.pageYOffset;
+                const heroBg = document.getElementById('parallax-bg');
+                if (heroBg) {
+                    heroBg.style.transform = `translateY(${scrolled * 0.4}px)`;
+                }
+            }
+        });
+    </script>
+</body>
+</html>
